@@ -945,6 +945,24 @@ body {
   align-content: start;
 }
 
+/* A fourth group would not fit beside the other three, so the two one-entry
+   groups — intervals and chords — share the third column, one above the
+   other. Each spans two of the rows, so the chord entry lines up with the
+   bottom entry of the columns beside it, its heading sitting just above it. */
+.menu-group.menu-group-top {
+  grid-column: 3;
+  grid-row: 1 / 3;
+}
+
+.menu-group.menu-group-bottom {
+  grid-column: 3;
+  grid-row: 3 / 5;
+}
+
+.menu-group-bottom .menu-group-heading {
+  align-self: end;
+}
+
 /* Three columns inside the 720px card leave each about 210px — close to what
    two of them came to on the narrowest screen that still showed two, so the
    entries read the same. Below that they stack, headings and all. */
@@ -958,7 +976,10 @@ body {
     row-gap: 12px;
   }
 
-  .menu-group {
+  .menu-group,
+  .menu-group.menu-group-top,
+  .menu-group.menu-group-bottom {
+    grid-column: auto;
     grid-row: auto;
     grid-template-rows: none;
   }
@@ -1442,6 +1463,45 @@ body {
   animation: correct-pop 400ms ease;
   border-color: var(--note-current);
   color: var(--note-current);
+}
+
+/* --- Chord game --- */
+/* "ylinouseva" and "vähennetty" are words rather than key names, so the
+   answers are set smaller than the key game's to fit four across. */
+.chord-options .key-option-name {
+  font-size: 1.2rem;
+}
+
+/* The hint plays the chord. Quieter than an answer — outlined, not filled —
+   since it is help to reach for, not the thing being asked. */
+.hint-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 8px 18px;
+  background: none;
+  border: 1px solid var(--toggle-border);
+  border-radius: 999px;
+  color: var(--status-label);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.hint-btn:hover {
+  border-color: var(--note-current);
+  color: var(--note-current);
+}
+
+.hint-btn:focus-visible {
+  outline: 2px solid var(--note-current);
+  outline-offset: 2px;
+}
+
+.hint-btn-icon {
+  font-size: 1.1rem;
+  line-height: 1;
 }
 
 /* The eight interval names, in their own order and never in any other: the
