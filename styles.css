@@ -954,7 +954,7 @@ body {
 
 /* The third column holds two subjects with a game each, one above the other,
    rather than a fourth column the card has no room for: intervals in the top
-   two rows, instruments in the bottom two. The lower heading lands in a row as
+   two rows, chords in the bottom two. The lower heading lands in a row as
    tall as the entries beside it, so it is set against the entry it belongs to
    rather than left floating at the top of that row. */
 .menu-group-upper {
@@ -965,6 +965,17 @@ body {
 .menu-group-lower {
   grid-column: 3;
   grid-row: 3 / -1;
+}
+
+/* Instruments have no place left in the three columns, so they get a row of
+   their own beneath them, across the full width. Nothing beside it to line up
+   with, so it is a plain grid rather than a subgrid of the menu's rows, and
+   stands a little apart from the row above so its heading reads as its own. */
+.menu-group-wide {
+  grid-column: 1 / -1;
+  grid-row: 5;
+  grid-template-rows: none;
+  margin-top: 8px;
 }
 
 .menu-group-lower .menu-group-heading {
@@ -988,6 +999,10 @@ body {
     grid-column: auto;
     grid-row: auto;
     grid-template-rows: none;
+  }
+
+  .menu-group-wide {
+    margin-top: 0;
   }
 }
 
@@ -1582,6 +1597,61 @@ body {
   .listening-options {
     grid-template-columns: repeat(2, 1fr);
   }
+}
+
+/* --- Chord game --- */
+/* "ylinouseva" and "vähennetty" are words rather than key names, so the
+   answers are set smaller than the key game's to fit four across. */
+.chord-options .key-option-name {
+  font-size: 1.2rem;
+}
+
+/* The chord's name over the inversion it was in, both centred. */
+.chords-screen .game-prompt {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.chord-prompt-detail {
+  min-height: 1.3em;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--status-label);
+}
+
+/* The hint plays the chord. Quieter than an answer — outlined, not filled —
+   since it is help to reach for, not the thing being asked. */
+.hint-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 8px 18px;
+  background: none;
+  border: 1px solid var(--toggle-border);
+  border-radius: 999px;
+  color: var(--status-label);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.hint-btn:hover {
+  border-color: var(--note-current);
+  color: var(--note-current);
+}
+
+.hint-btn:focus-visible {
+  outline: 2px solid var(--note-current);
+  outline-offset: 2px;
+}
+
+.hint-btn-icon {
+  font-size: 1.1rem;
+  line-height: 1;
 }
 
 /* The eight interval names, in their own order and never in any other: the

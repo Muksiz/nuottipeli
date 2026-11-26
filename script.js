@@ -575,6 +575,31 @@ const STRINGS = {
     "listen.contrabass": "Kontrabasso",
     "listen.ebass": "S\u00e4hk\u00f6basso",
     "listen.theremin": "Theremin",
+    "menu.groupChords": "Soinnut",
+    "menu.chords": "Tunnista soinnut",
+    "menu.chordsNote": "Nimeä kolmisoinnun laji.",
+    "setup.titleChords": "Valitse sointujen määrä.",
+    "chords.prompt": "Mikä sointu?",
+    "chords.progress": "Sointu {index} / {total}",
+    "chords.hint": "Vihje",
+    "chords.level": "Sointujen pohjasävelet",
+    "chords.levelNatural": "Kantasävelet",
+    "chords.levelAltered": "Myös # ja b",
+    "chords.levelInversions": "Käännökset",
+    "chords.inversion.0": "perusmuoto",
+    "chords.inversion.1": "sekstisointu (1.\u00a0k\u00e4\u00e4nn\u00f6s)",
+    "chords.inversion.2": "kvarttisekstisointu (2.\u00a0k\u00e4\u00e4nn\u00f6s)",
+    "chord.major": "duuri",
+    "chord.minor": "molli",
+    "chord.augmented": "ylinouseva",
+    "chord.diminished": "vähennetty",
+    "chords.name.major": "{root}-duuri",
+    "chords.name.minor": "{root}-molli",
+    "chords.name.augmented": "{root} ylinouseva",
+    "chords.name.diminished": "{root} vähennetty",
+    "note.sharpEnding": "is",
+    "note.flatEnding": "es",
+    "note.flatEndingAfterVowel": "s",
     "game.correct": "Oikein",
     "game.wrong": "V\u00e4\u00e4rin",
     "game.streak": "Putki",
@@ -740,6 +765,31 @@ const STRINGS = {
     "listen.contrabass": "Kontrabas",
     "listen.ebass": "Elbas",
     "listen.theremin": "Theremin",
+    "menu.groupChords": "Ackord",
+    "menu.chords": "K\u00e4nn igen ackord",
+    "menu.chordsNote": "Namnge treklangens typ.",
+    "setup.titleChords": "V\u00e4lj antal ackord.",
+    "chords.prompt": "Vilket ackord?",
+    "chords.progress": "Ackord {index} / {total}",
+    "chords.hint": "Ledtr\u00e5d",
+    "chords.level": "Ackordens grundtoner",
+    "chords.levelNatural": "Stamtoner",
+    "chords.levelAltered": "\u00c4ven # och b",
+    "chords.levelInversions": "Omv\u00e4ndningar",
+    "chords.inversion.0": "grundl\u00e4ge",
+    "chords.inversion.1": "sextackord (f\u00f6rsta omv\u00e4ndningen)",
+    "chords.inversion.2": "kvartsextackord (andra omv\u00e4ndningen)",
+    "chord.major": "dur",
+    "chord.minor": "moll",
+    "chord.augmented": "\u00f6verstigande",
+    "chord.diminished": "f\u00f6rminskad",
+    "chords.name.major": "{root}-dur",
+    "chords.name.minor": "{root}-moll",
+    "chords.name.augmented": "{root} \u00f6verstigande",
+    "chords.name.diminished": "{root} f\u00f6rminskad",
+    "note.sharpEnding": "iss",
+    "note.flatEnding": "ess",
+    "note.flatEndingAfterVowel": "ss",
     "game.correct": "R\u00e4tt",
     "game.wrong": "Fel",
     "game.streak": "I rad",
@@ -1033,6 +1083,16 @@ const intervalsProgressEl = document.getElementById("intervals-progress");
 const intervalsScoreEl = document.getElementById("intervals-score");
 const intervalsMistakesEl = document.getElementById("intervals-mistakes");
 const intervalsStreakEl = document.getElementById("intervals-streak");
+const chordsScreen = document.getElementById("chords-screen");
+const chordsNotationEl = document.getElementById("chords-notation");
+const chordsPromptEl = document.getElementById("chords-prompt");
+const chordOptionsEl = document.getElementById("chord-options");
+const chordLevelEl = document.getElementById("chord-level");
+const chordHintBtn = document.getElementById("chord-hint");
+const chordsProgressEl = document.getElementById("chords-progress");
+const chordsScoreEl = document.getElementById("chords-score");
+const chordsMistakesEl = document.getElementById("chords-mistakes");
+const chordsStreakEl = document.getElementById("chords-streak");
 const noteChartScreen = document.getElementById("note-chart-screen");
 const noteChartRowsEl = document.getElementById("note-chart-rows");
 const keyChartScreen = document.getElementById("key-chart-screen");
@@ -1229,6 +1289,7 @@ for (const area of [
   keysNotationEl,
   intervalsNotationEl,
   listeningStageEl,
+  chordsNotationEl,
 ]) {
   area.addEventListener("animationend", () => {
     area.classList.remove("anim-correct", "anim-wrong");
@@ -1266,6 +1327,13 @@ const STATUS_BLOCKS = {
     streak: listeningStreakEl,
     progress: listeningProgressEl,
     progressKey: "listening.progress",
+  },
+  chords: {
+    score: chordsScoreEl,
+    mistakes: chordsMistakesEl,
+    streak: chordsStreakEl,
+    progress: chordsProgressEl,
+    progressKey: "chords.progress",
   },
 };
 
@@ -3154,7 +3222,9 @@ function renderIntervalNotation() {
 // bar, so an upper note on the lower one's letter — a priimi, or an oktaavi as
 // a reminder — that is back to the plain natural gets a natural sign in front
 // of it: the a over an as is written ♮a.
-const SIGNS_BY_ALTERATION = { "-1": "b", 0: null, 1: "#" };
+// The doubles are for the chord game, whose thirds and fifths can need them;
+// nothing in the interval game moves a note that far.
+const SIGNS_BY_ALTERATION = { "-2": "bb", "-1": "b", 0: null, 1: "#", 2: "##" };
 
 function intervalNoteSign(question, note, atTop) {
   if (!question.bare) return atTop ? question.top.sign : null;
@@ -3436,6 +3506,441 @@ intervalOptionsEl.addEventListener("click", (event) => {
 intervalOptionsEl.addEventListener("animationend", (event) => {
   event.target.classList.remove("wrong");
 });
+
+// --- Chord game ---
+// A triad stacked in thirds on the staff — root, third, fifth, each wearing
+// whatever accidental it needs, with no signature — and the question is which
+// kind it is. The four answers sit in a fixed order, like the interval pad, so
+// 1-4 always mean the same thing. Reading the kind off the notes means weighing
+// up the thirds: D-Fis-A is a duuri, D-F-A a molli.
+//
+// `third` and `fifth` are semitones above the root.
+const CHORD_QUALITIES = [
+  { id: "major", third: 4, fifth: 7 },
+  { id: "minor", third: 3, fifth: 7 },
+  { id: "augmented", third: 4, fifth: 8 },
+  { id: "diminished", third: 3, fifth: 6 },
+];
+
+// What a round builds, picked on the round-length screen and kept under
+// "chordLevel": chords on the plain naturals; on those and the raised and
+// lowered notes beside them; or on all of those and turned over, so the root
+// is no longer necessarily the bottom note.
+const CHORD_LEVEL_STORAGE_KEY = "chordLevel";
+const CHORD_LEVELS = ["natural", "altered", "inversions"];
+let chordLevel = CHORD_LEVELS.includes(
+  localStorage.getItem(CHORD_LEVEL_STORAGE_KEY),
+)
+  ? localStorage.getItem(CHORD_LEVEL_STORAGE_KEY)
+  : "natural";
+
+function markChordLevel() {
+  chordLevelEl.querySelectorAll("[data-level]").forEach((btn) => {
+    const active = btn.dataset.level === chordLevel;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-checked", String(active));
+  });
+}
+
+chordLevelEl.addEventListener("click", (event) => {
+  const btn = event.target.closest("[data-level]");
+  if (!btn) return;
+  chordLevel = btn.dataset.level;
+  localStorage.setItem(CHORD_LEVEL_STORAGE_KEY, chordLevel);
+  markChordLevel();
+});
+
+// Whether a root may be raised or lowered by `alter`. Past the first level
+// the roots are the whole chromatic scale as it is usually spelt — every black
+// key both ways, Cis and Des, Fis and Ges — and not Eis, His, Ces or Fes,
+// which are other names for a white key. A root is never more than a single
+// sharp or flat; the third and fifth may need a double one.
+function chordRootAllowed(letter, alter) {
+  if (alter === 0) return true;
+  if (chordLevel === "natural") return false;
+  if (alter > 0) return letter !== "e" && letter !== "b";
+  return letter !== "c" && letter !== "f";
+}
+
+// A natural note's pitch in semitones, octave included, so the distance
+// between two written notes can be counted before any accidental moves them.
+function naturalSemitone(noteKey) {
+  const [letter, octave] = noteKey.split("/");
+  return parseInt(octave, 10) * 12 + SEMITONE_FROM_C[letter];
+}
+
+// How a triad is stacked, bottom note first: which tone of the chord sits how
+// many staff steps above the bottom one. The root position is thirds all the
+// way up; the first inversion puts the third at the bottom and the root a
+// sixth above it, the second the fifth at the bottom and the root a fourth
+// above it.
+const CHORD_INVERSIONS = [
+  [
+    { step: 0, tone: "root" },
+    { step: 2, tone: "third" },
+    { step: 4, tone: "fifth" },
+  ],
+  [
+    { step: 0, tone: "third" },
+    { step: 2, tone: "fifth" },
+    { step: 5, tone: "root" },
+  ],
+  [
+    { step: 0, tone: "fifth" },
+    { step: 3, tone: "root" },
+    { step: 5, tone: "third" },
+  ],
+];
+
+// How many consecutive staff steps a stacking needs.
+function chordSpan(inversion) {
+  return CHORD_INVERSIONS[inversion].at(-1).step + 1;
+}
+
+// The three notes of a chord whose bottom note is pool[bottom], as written
+// notes and the accidental each needs: each is moved off its natural by
+// however far the written distance from the root falls short of the
+// quality's — counted round the octave, since in an inversion the root can
+// sit above the note being measured. Null where the root would need more than
+// the `rootAlter` it is allowed, or where anything would need more than a
+// double sharp or flat.
+function buildChord(pool, bottom, inversion, rootAlter, quality) {
+  const wanted = { root: 0, third: quality.third, fifth: quality.fifth };
+  const placed = CHORD_INVERSIONS[inversion].map(({ step, tone }) => ({
+    key: pool[bottom + step].key,
+    tone,
+  }));
+  const root = placed.find((note) => note.tone === "root");
+  if (!chordRootAllowed(root.key[0], rootAlter)) return null;
+  const base = naturalSemitone(root.key);
+  const notes = placed.map(({ key, tone }) => {
+    let alter = rootAlter + wanted[tone] - (naturalSemitone(key) - base);
+    alter = ((alter % 12) + 18) % 12 - 6;
+    return { key, tone, alter };
+  });
+  return notes.every((note) => Math.abs(note.alter) <= 2) ? notes : null;
+}
+
+// The inversions a round deals: all three in a round of them, the root
+// position alone otherwise.
+function chordInversionsInPlay() {
+  return chordLevel === "inversions" ? [0, 1, 2] : [0];
+}
+
+// The widest chord the round can deal needs that many consecutive staff
+// steps. A range cropped narrower falls back on the clef's whole pool rather
+// than leaving nothing to ask.
+function chordNotePool() {
+  const span = Math.max(...chordInversionsInPlay().map(chordSpan));
+  const pool = activeNotePool();
+  return pool.length >= span ? pool : currentClef.notePool;
+}
+
+// The kind and the inversion are drawn first and a chord fitted to them, so
+// each comes up about equally often.
+function makeChordQuestion() {
+  const pool = chordNotePool();
+  const inversions = shuffled(chordInversionsInPlay());
+  for (const quality of shuffled(CHORD_QUALITIES)) {
+    for (const inversion of inversions) {
+      const candidates = [];
+      for (let i = 0; i + chordSpan(inversion) <= pool.length; i++) {
+        for (const alter of [-1, 0, 1]) {
+          const notes = buildChord(pool, i, inversion, alter, quality);
+          if (notes) candidates.push(notes);
+        }
+      }
+      if (candidates.length > 0) {
+        const notes = candidates[Math.floor(Math.random() * candidates.length)];
+        return { quality, inversion, notes };
+      }
+    }
+  }
+  return null;
+}
+
+// One entry per question, built on demand and kept: a question the player is
+// still getting wrong must keep the same chord on the staff.
+let chordQuestions = [];
+
+function ensureChordQuestion(index) {
+  while (chordQuestions.length <= index) {
+    const question = makeChordQuestion();
+    if (!question) return null;
+    chordQuestions.push(question);
+  }
+  return chordQuestions[index];
+}
+
+// The root's name, Nordic style: h for B, then -is for a sharp and -es for a
+// flat, with the vowels' short forms (es, as) and B for the lowered h. The
+// endings are translated, since Swedish doubles the s.
+function chordRootName(note) {
+  const letter = note.key[0];
+  if (note.alter > 0) {
+    return (letter === "b" ? "h" : letter) + t("note.sharpEnding");
+  }
+  if (note.alter < 0) {
+    if (letter === "b") return "b";
+    if (letter === "e" || letter === "a") {
+      return letter + t("note.flatEndingAfterVowel");
+    }
+    return letter + t("note.flatEnding");
+  }
+  return letter === "b" ? "h" : letter;
+}
+
+// "Fis-duuri", "fis-molli": a minor root is written lowercase, the Nordic
+// convention the key names follow too.
+function chordName(question) {
+  const root = chordRootName(question.notes.find((n) => n.tone === "root"));
+  const shown =
+    question.quality.id === "minor"
+      ? root
+      : root[0].toUpperCase() + root.slice(1);
+  return t(`chords.name.${question.quality.id}`, { root: shown });
+}
+
+function chordFrequencies(question) {
+  return question.notes.map(
+    (note) => noteFrequency(note.key) * 2 ** (note.alter / 12),
+  );
+}
+
+// The chord as one sound, which is what the hint plays.
+const CHORD_SECONDS = 1.8;
+
+function playChord(question, delay = 0) {
+  for (const freq of chordFrequencies(question)) {
+    playTone(freq, CHORD_SECONDS, delay, 0.3);
+  }
+}
+
+// A right answer is played back broken, root up, and then together, so the
+// thirds it was named by are heard one at a time before the chord they make.
+const CHORD_ARPEGGIO_STEP = 0.3;
+const CHORD_TOGETHER_AT = CHORD_ARPEGGIO_STEP * 3 + 0.1;
+
+function playChordAnswer(question) {
+  chordFrequencies(question).forEach((freq, i) => {
+    playTone(freq, 0.9, i * CHORD_ARPEGGIO_STEP, 0.45);
+  });
+  playChord(question, CHORD_TOGETHER_AT);
+}
+
+// How long an answered chord stays up: through the broken chord and the whole
+// of the full one, with time left after it to read the name — which in a round
+// of inversions is two lines. Any answer key still cuts it short.
+const CHORD_REVEAL_HOLD_MS = (CHORD_TOGETHER_AT + 2.2) * 1000;
+
+// The answer being held on screen, the same bargain the key game makes: the
+// round stays where it is until the hold is over, and any answer cuts it short.
+let chordHold = null;
+let chordHoldTimer = null;
+
+function clearChordHold() {
+  if (chordHoldTimer !== null) clearTimeout(chordHoldTimer);
+  chordHoldTimer = null;
+  chordHold = null;
+}
+
+function finishChordHold() {
+  clearChordHold();
+  currentIndex += 1;
+  updateStatus();
+  if (currentIndex >= totalNotes) {
+    endGame();
+  } else {
+    renderChordsRound();
+  }
+}
+
+// Room in front of the chord for up to three accidentals stacked side by
+// side — double flats among them — and staff left past it so it does not sit
+// against the end.
+const CHORD_NOTE_INSET = 56;
+const CHORD_NOTE_TRAILING = 90;
+
+function renderChordNotation() {
+  const question = chordQuestions[currentIndex];
+  chordsNotationEl.replaceChildren();
+
+  const available = chordsNotationEl.clientWidth || 700;
+  // The note and interval games' height: the pool reaches two ledger lines
+  // either side of the staff.
+  const height = 180;
+
+  const renderer = new Renderer(chordsNotationEl, Renderer.Backends.SVG);
+  const context = renderer.getContext();
+
+  const styles = getComputedStyle(document.documentElement);
+  const staffColor = styles.getPropertyValue("--staff-color").trim();
+  const ledgerColor = styles.getPropertyValue("--text").trim();
+  context.setFillStyle(staffColor);
+  context.setStrokeStyle(staffColor);
+
+  const probe = new Stave(0, 0, available);
+  probe.addClef(currentClef.id);
+  probe.setContext(context);
+  const staveWidth = Math.min(
+    available - 20,
+    probe.getNoteStartX() + CHORD_NOTE_INSET + CHORD_NOTE_TRAILING,
+  );
+  renderer.resize(staveWidth + 20, height);
+
+  const stave = new Stave(10, 30, staveWidth);
+  stave.addClef(currentClef.id);
+  stave.setDefaultLedgerLineStyle({
+    strokeStyle: ledgerColor,
+    fillStyle: ledgerColor,
+    lineWidth: 2,
+  });
+  stave.setContext(context).draw();
+
+  if (!question) {
+    const hint = document.createElement("p");
+    hint.className = "clef-empty-hint";
+    hint.textContent = t("game.emptyPool");
+    chordsNotationEl.appendChild(hint);
+    return;
+  }
+
+  // A whole note, as on the cards: a chord here is a sound, not a rhythm.
+  const color = styles.getPropertyValue("--note-current").trim();
+  const sn = new StaveNote({
+    keys: question.notes.map((note) => note.key),
+    duration: "w",
+    clef: currentClef.id,
+  });
+  sn.setStyle({ fillStyle: color, strokeStyle: color });
+  question.notes.forEach((note, i) => {
+    const sign = SIGNS_BY_ALTERATION[note.alter];
+    if (!sign) return;
+    const accidental = new Accidental(sign);
+    accidental.setStyle({ fillStyle: color, strokeStyle: color });
+    sn.addModifier(accidental, i);
+  });
+  // No Formatter here, so the modifier context that staggers the accidentals
+  // clear of each other is handed over by hand, as in the interval game.
+  sn.addToModifierContext(new ModifierContext());
+  sn.setContext(context).setStave(stave);
+  new TickContext().addTickable(sn).preFormat().setX(CHORD_NOTE_INSET);
+  sn.draw();
+}
+
+function renderChordOptions() {
+  chordOptionsEl.replaceChildren();
+  for (const quality of CHORD_QUALITIES) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "key-option";
+    btn.dataset.chord = quality.id;
+    if (chordHold && chordHold.question.quality.id === quality.id) {
+      btn.classList.add("correct");
+    }
+    const name = document.createElement("span");
+    name.className = "key-option-name";
+    name.textContent = t(`chord.${quality.id}`);
+    btn.appendChild(name);
+    chordOptionsEl.appendChild(btn);
+  }
+}
+
+// While the answer is held, the prompt names the chord in full — "Fis-molli" —
+// so the root is put into words alongside the kind that was asked about.
+//
+// In a round of inversions a second, smaller line says which one it was, the
+// root position included — "sekstisointu (1. käännös)" — since that is the
+// other half of what the player had to work out to name it. The line is kept,
+// empty, while the question is open, so the answers below do not jump down
+// under the finger the moment one of them is pressed.
+function renderChordPrompt() {
+  const name = document.createElement("span");
+  name.className = "chord-prompt-name";
+  name.textContent = chordHold
+    ? chordName(chordHold.question)
+    : t("chords.prompt");
+  chordsPromptEl.replaceChildren(name);
+  if (chordLevel !== "inversions") return;
+  const detail = document.createElement("span");
+  detail.className = "chord-prompt-detail";
+  detail.textContent = chordHold
+    ? t(`chords.inversion.${chordHold.question.inversion}`)
+    : "";
+  chordsPromptEl.appendChild(detail);
+}
+
+function renderChordsRound() {
+  ensureChordQuestion(currentIndex);
+  renderChordNotation();
+  renderChordOptions();
+  renderChordPrompt();
+}
+
+// Mirrors the other games: a wrong answer is counted and costs the streak, but
+// the question stays until it is answered.
+function handleChordGuess(qualityId) {
+  if (!gameActive || gameMode !== "chords") return;
+
+  if (chordHold) {
+    finishChordHold();
+    return;
+  }
+
+  const question = chordQuestions[currentIndex];
+  if (!question) return;
+
+  if (qualityId === question.quality.id) {
+    playChordAnswer(question);
+    correct += 1;
+    streak += 1;
+    triggerFeedback("correct", chordsNotationEl);
+    updateStatus();
+    chordHold = { question };
+    renderChordOptions();
+    renderChordPrompt();
+    chordHoldTimer = setTimeout(finishChordHold, CHORD_REVEAL_HOLD_MS);
+  } else {
+    playErrorTone();
+    wrong += 1;
+    streak = 0;
+    triggerFeedback("wrong", chordsNotationEl);
+    updateStatus();
+    shake(chordOptionsEl.querySelector(`[data-chord="${qualityId}"]`));
+  }
+}
+
+// The hint plays the chord on the staff, as often as it is asked for and at no
+// cost: hearing whether it is bright, dark, tense or hollow is a way in to
+// reading it, not a way round it.
+function playChordHint() {
+  if (!gameActive || gameMode !== "chords") return;
+  const question = chordHold ? chordHold.question : chordQuestions[currentIndex];
+  if (question) playChord(question);
+}
+
+function startChordsGame() {
+  clearChordHold();
+  chordQuestions = [];
+  currentIndex = 0;
+  correct = 0;
+  wrong = 0;
+  streak = 0;
+  renderChordsRound();
+  updateStatus();
+}
+
+chordOptionsEl.addEventListener("click", (event) => {
+  const btn = event.target.closest("[data-chord]");
+  if (!btn) return;
+  handleChordGuess(btn.dataset.chord);
+});
+
+chordOptionsEl.addEventListener("animationend", (event) => {
+  event.target.classList.remove("wrong");
+});
+
+chordHintBtn.addEventListener("click", playChordHint);
 
 // --- Reference charts ---
 // Two lookup pages rather than games: every note of the current clef on one
@@ -3923,6 +4428,7 @@ function showScreen(screen) {
   // And an instrument still playing stops: its question is no longer there.
   clearListeningHold();
   stopListeningSound();
+  clearChordHold();
   // One way out, in the same place on every screen. The menu is the one screen
   // there is nothing behind, so it is the one screen without it.
   toolbarBack.hidden = screen === menuScreen;
@@ -3936,6 +4442,7 @@ function showScreen(screen) {
     keysScreen,
     intervalsScreen,
     listeningScreen,
+    chordsScreen,
     resultsScreen,
   ]) {
     s.hidden = s !== screen;
@@ -3958,6 +4465,7 @@ const SETUP_TITLE_KEYS = {
   keys: "setup.titleKeys",
   intervals: "setup.titleIntervals",
   listening: "setup.titleListening",
+  chords: "setup.titleChords",
 };
 
 function showSetup(mode = gameMode) {
@@ -3967,6 +4475,7 @@ function showSetup(mode = gameMode) {
     SETUP_TITLE_KEYS[mode] ?? SETUP_TITLE_KEYS.notes;
   setupTitleEl.textContent = t(setupTitleEl.dataset.i18n);
   intervalScaleEl.hidden = mode !== "intervals";
+  chordLevelEl.hidden = mode !== "chords";
   buildNoteCountOptions();
   showScreen(setupScreen);
 }
@@ -4010,6 +4519,9 @@ function beginGame(questionCount) {
     // phrase is played from in there and checks that a round is running.
     gameActive = true;
     startListeningGame();
+  } else if (gameMode === "chords") {
+    showScreen(chordsScreen);
+    startChordsGame();
   } else {
     showScreen(gameScreen);
     startGame();
@@ -4047,6 +4559,8 @@ function restartRound() {
   } else if (gameMode === "listening") {
     // Nothing on this screen is written in a clef, so a new one changes
     // nothing about the round.
+  } else if (gameMode === "chords") {
+    startChordsGame();
   } else if (melodyRound) {
     // A clef too narrow for the tune leaves it unplaceable; the round carries
     // on as a run of that many random notes rather than stopping dead.
@@ -4068,6 +4582,8 @@ function redrawCurrentGame() {
     renderIntervalNotation();
   } else if (gameMode === "listening") {
     renderListeningChoices();
+  } else if (gameMode === "chords") {
+    renderChordsRound();
   } else {
     renderNotation();
   }
@@ -4202,6 +4718,14 @@ window.addEventListener("keydown", (event) => {
     handleIntervalGuess(choice);
     return;
   }
+  // The chord game is answered by 1-4 along its fixed row of kinds.
+  if (gameMode === "chords") {
+    const choice = Number(event.key);
+    if (!Number.isInteger(choice) || choice < 1) return;
+    const quality = CHORD_QUALITIES[choice - 1];
+    if (quality) handleChordGuess(quality.id);
+    return;
+  }
   const key = event.key.toLowerCase();
   if (!/^[a-z]$/.test(key)) return;
   handleGuess(key);
@@ -4253,6 +4777,9 @@ document
 document
   .getElementById("menu-listening")
   .addEventListener("click", () => showSetup("listening"));
+document
+  .getElementById("menu-chords")
+  .addEventListener("click", () => showSetup("chords"));
 document
   .getElementById("menu-cards")
   .addEventListener("click", () => showCards("notes"));
@@ -4608,6 +5135,7 @@ buildRangeEditor();
 buildNotePad();
 markCardOrder();
 markIntervalScale();
+markChordLevel();
 // Fetched now rather than at the first note, which would otherwise have to be
 // synthesised while its recording was still on the way.
 loadInstrument(currentInstrument);

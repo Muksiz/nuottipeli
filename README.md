@@ -2,8 +2,8 @@
 
 A note reading trainer in Finnish and Swedish. Notes appear on a staff and you
 name them by pressing the letter key — the Nordic way, so B is `h`. There is a
-second game for key signatures, a third for intervals and a fourth for telling
-instruments apart by ear, card decks and reference charts, and seven
+second game for key signatures, a third for intervals, a fourth for naming
+triads and a fifth for telling instruments apart by ear, card decks and reference charts, and seven
 out-of-copyright melodies to read instead of a plain count of notes.
 
 ## Running it

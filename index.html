@@ -191,6 +191,23 @@
           </section>
           <section
             class="menu-group menu-group-lower"
+            aria-labelledby="menu-group-chords"
+          >
+            <h2 class="menu-group-heading" id="menu-group-chords" data-i18n="menu.groupChords">
+              Soinnut
+            </h2>
+            <button type="button" class="menu-item" id="menu-chords">
+              <span class="menu-icon" aria-hidden="true">♫</span>
+              <span class="menu-text">
+                <span class="menu-name" data-i18n="menu.chords">Tunnista soinnut</span>
+                <span class="menu-note" data-i18n="menu.chordsNote">
+                  Nimeä kolmisoinnun laji.
+                </span>
+              </span>
+            </button>
+          </section>
+          <section
+            class="menu-group menu-group-wide"
             aria-labelledby="menu-group-instruments"
           >
             <h2
@@ -254,6 +271,45 @@
             data-i18n="intervals.scaleSuper"
           >
             Supertietäjä
+          </button>
+        </div>
+        <div
+          class="card-order interval-scale"
+          id="chord-level"
+          role="radiogroup"
+          aria-label="Sointujen pohjasävelet"
+          data-i18n-aria="chords.level"
+          hidden
+        >
+          <button
+            type="button"
+            class="card-order-btn"
+            data-level="natural"
+            role="radio"
+            aria-checked="true"
+            data-i18n="chords.levelNatural"
+          >
+            Kantasävelet
+          </button>
+          <button
+            type="button"
+            class="card-order-btn"
+            data-level="altered"
+            role="radio"
+            aria-checked="false"
+            data-i18n="chords.levelAltered"
+          >
+            Myös # ja b
+          </button>
+          <button
+            type="button"
+            class="card-order-btn"
+            data-level="inversions"
+            role="radio"
+            aria-checked="false"
+            data-i18n="chords.levelInversions"
+          >
+            Käännökset
           </button>
         </div>
         <div class="setup-group">
@@ -447,6 +503,36 @@
           <div class="status-row">
             <span data-i18n="game.streak">Putki</span>
             <strong id="listening-streak">0</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen game chords-screen" id="chords-screen" hidden>
+        <div class="progress" id="chords-progress"></div>
+        <div class="notation-area" id="chords-notation" aria-live="polite"></div>
+        <p class="game-prompt" id="chords-prompt">Mikä sointu?</p>
+        <button type="button" class="hint-btn" id="chord-hint">
+          <span class="hint-btn-icon" aria-hidden="true">♪</span>
+          <span data-i18n="chords.hint">Vihje</span>
+        </button>
+        <div
+          class="key-options chord-options"
+          id="chord-options"
+          role="group"
+          aria-labelledby="chords-prompt"
+        ></div>
+        <div class="status">
+          <div class="status-row">
+            <span data-i18n="game.correct">Oikein</span>
+            <strong id="chords-score">0</strong>
+          </div>
+          <div class="status-row">
+            <span data-i18n="game.wrong">Väärin</span>
+            <strong id="chords-mistakes">0</strong>
+          </div>
+          <div class="status-row">
+            <span data-i18n="game.streak">Putki</span>
+            <strong id="chords-streak">0</strong>
           </div>
         </div>
       </section>
