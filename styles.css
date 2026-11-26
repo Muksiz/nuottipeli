@@ -1472,6 +1472,22 @@ body {
   font-size: 1.2rem;
 }
 
+/* The chord's name over the inversion it was in, both centred. */
+.chords-screen .game-prompt {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.chord-prompt-detail {
+  min-height: 1.3em;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--status-label);
+}
+
 /* The hint plays the chord. Quieter than an answer — outlined, not filled —
    since it is help to reach for, not the thing being asked. */
 .hint-btn {

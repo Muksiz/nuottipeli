@@ -389,7 +389,11 @@ const STRINGS = {
     "chords.hint": "Vihje",
     "chords.level": "Sointujen pohjasävelet",
     "chords.levelNatural": "Kantasävelet",
-    "chords.levelAltered": "Myös ylennetyt ja alennetut",
+    "chords.levelAltered": "Myös # ja b",
+    "chords.levelInversions": "Käännökset",
+    "chords.inversion.0": "perusmuoto",
+    "chords.inversion.1": "sekstisointu (1.\u00a0k\u00e4\u00e4nn\u00f6s)",
+    "chords.inversion.2": "kvarttisekstisointu (2.\u00a0k\u00e4\u00e4nn\u00f6s)",
     "chord.major": "duuri",
     "chord.minor": "molli",
     "chord.augmented": "ylinouseva",
@@ -530,7 +534,11 @@ const STRINGS = {
     "chords.hint": "Ledtr\u00e5d",
     "chords.level": "Ackordens grundtoner",
     "chords.levelNatural": "Stamtoner",
-    "chords.levelAltered": "\u00c4ven h\u00f6jda och s\u00e4nkta",
+    "chords.levelAltered": "\u00c4ven # och b",
+    "chords.levelInversions": "Omv\u00e4ndningar",
+    "chords.inversion.0": "grundl\u00e4ge",
+    "chords.inversion.1": "sextackord (f\u00f6rsta omv\u00e4ndningen)",
+    "chords.inversion.2": "kvartsextackord (andra omv\u00e4ndningen)",
     "chord.major": "dur",
     "chord.minor": "moll",
     "chord.augmented": "\u00f6verstigande",
@@ -2483,7 +2491,9 @@ function renderIntervalNotation() {
 // bar, so an upper note on the lower one's letter — a priimi, or an oktaavi as
 // a reminder — that is back to the plain natural gets a natural sign in front
 // of it: the a over an as is written ♮a.
-const SIGNS_BY_ALTERATION = { "-1": "b", 0: null, 1: "#" };
+// The doubles are for the chord game, whose thirds and fifths can need them;
+// nothing in the interval game moves a note that far.
+const SIGNS_BY_ALTERATION = { "-2": "bb", "-1": "b", 0: null, 1: "#", 2: "##" };
 
 function intervalNoteSign(question, note, atTop) {
   if (!question.bare) return atTop ? question.top.sign : null;
@@ -2781,11 +2791,12 @@ const CHORD_QUALITIES = [
   { id: "diminished", third: 3, fifth: 6 },
 ];
 
-// Which roots a round builds on, picked on the round-length screen and kept
-// under "chordLevel": the plain naturals, or those and the raised and lowered
-// ones beside them.
+// What a round builds, picked on the round-length screen and kept under
+// "chordLevel": chords on the plain naturals; on those and the raised and
+// lowered notes beside them; or on all of those and turned over, so the root
+// is no longer necessarily the bottom note.
 const CHORD_LEVEL_STORAGE_KEY = "chordLevel";
-const CHORD_LEVELS = ["natural", "altered"];
+const CHORD_LEVELS = ["natural", "altered", "inversions"];
 let chordLevel = CHORD_LEVELS.includes(
   localStorage.getItem(CHORD_LEVEL_STORAGE_KEY),
 )
@@ -2808,13 +2819,14 @@ chordLevelEl.addEventListener("click", (event) => {
   markChordLevel();
 });
 
-// Whether a root may be raised or lowered by `alter`. The altered roots are
-// the ones a black key is spelt as — Cis and Des, Fis and Ges — and not Eis,
-// His, Ces or Fes, which are other names for a white key and a spelling
-// exercise of their own.
+// Whether a root may be raised or lowered by `alter`. Past the first level
+// the roots are the whole chromatic scale as it is usually spelt — every black
+// key both ways, Cis and Des, Fis and Ges — and not Eis, His, Ces or Fes,
+// which are other names for a white key. A root is never more than a single
+// sharp or flat; the third and fifth may need a double one.
 function chordRootAllowed(letter, alter) {
   if (alter === 0) return true;
-  if (chordLevel !== "altered") return false;
+  if (chordLevel === "natural") return false;
   if (alter > 0) return letter !== "e" && letter !== "b";
   return letter !== "c" && letter !== "f";
 }
@@ -2826,47 +2838,91 @@ function naturalSemitone(noteKey) {
   return parseInt(octave, 10) * 12 + SEMITONE_FROM_C[letter];
 }
 
-// The three notes of a chord on pool[rootIndex], as written notes and the
-// accidental each needs: the third and fifth are moved off their naturals by
-// however far the written distance falls short of the quality's. Null where
-// that would take a double sharp or flat — H ylinouseva wants a fisis — since
-// those are a lesson beyond the one this game is teaching.
-function buildChord(pool, rootIndex, rootAlter, quality) {
-  const keys = [0, 2, 4].map((step) => pool[rootIndex + step].key);
-  const wanted = [0, quality.third, quality.fifth];
-  const base = naturalSemitone(keys[0]);
-  const notes = keys.map((key, i) => ({
-    key,
-    alter: rootAlter + wanted[i] - (naturalSemitone(key) - base),
+// How a triad is stacked, bottom note first: which tone of the chord sits how
+// many staff steps above the bottom one. The root position is thirds all the
+// way up; the first inversion puts the third at the bottom and the root a
+// sixth above it, the second the fifth at the bottom and the root a fourth
+// above it.
+const CHORD_INVERSIONS = [
+  [
+    { step: 0, tone: "root" },
+    { step: 2, tone: "third" },
+    { step: 4, tone: "fifth" },
+  ],
+  [
+    { step: 0, tone: "third" },
+    { step: 2, tone: "fifth" },
+    { step: 5, tone: "root" },
+  ],
+  [
+    { step: 0, tone: "fifth" },
+    { step: 3, tone: "root" },
+    { step: 5, tone: "third" },
+  ],
+];
+
+// How many consecutive staff steps a stacking needs.
+function chordSpan(inversion) {
+  return CHORD_INVERSIONS[inversion].at(-1).step + 1;
+}
+
+// The three notes of a chord whose bottom note is pool[bottom], as written
+// notes and the accidental each needs: each is moved off its natural by
+// however far the written distance from the root falls short of the
+// quality's — counted round the octave, since in an inversion the root can
+// sit above the note being measured. Null where the root would need more than
+// the `rootAlter` it is allowed, or where anything would need more than a
+// double sharp or flat.
+function buildChord(pool, bottom, inversion, rootAlter, quality) {
+  const wanted = { root: 0, third: quality.third, fifth: quality.fifth };
+  const placed = CHORD_INVERSIONS[inversion].map(({ step, tone }) => ({
+    key: pool[bottom + step].key,
+    tone,
   }));
-  return notes.every((note) => Math.abs(note.alter) <= 1) ? notes : null;
+  const root = placed.find((note) => note.tone === "root");
+  if (!chordRootAllowed(root.key[0], rootAlter)) return null;
+  const base = naturalSemitone(root.key);
+  const notes = placed.map(({ key, tone }) => {
+    let alter = rootAlter + wanted[tone] - (naturalSemitone(key) - base);
+    alter = ((alter % 12) + 18) % 12 - 6;
+    return { key, tone, alter };
+  });
+  return notes.every((note) => Math.abs(note.alter) <= 2) ? notes : null;
 }
 
-// The chord needs five consecutive staff steps. A range cropped narrower than
-// that falls back on the clef's whole pool rather than leaving nothing to ask.
+// The inversions a round deals: all three in a round of them, the root
+// position alone otherwise.
+function chordInversionsInPlay() {
+  return chordLevel === "inversions" ? [0, 1, 2] : [0];
+}
+
+// The widest chord the round can deal needs that many consecutive staff
+// steps. A range cropped narrower falls back on the clef's whole pool rather
+// than leaving nothing to ask.
 function chordNotePool() {
+  const span = Math.max(...chordInversionsInPlay().map(chordSpan));
   const pool = activeNotePool();
-  return pool.length >= 5 ? pool : currentClef.notePool;
+  return pool.length >= span ? pool : currentClef.notePool;
 }
 
-// The kind is drawn first and a chord fitted to it, so the four come up about
-// equally often — picked from every possible chord instead, the augmented and
-// diminished ones that need no double accidental would be the rarer.
+// The kind and the inversion are drawn first and a chord fitted to them, so
+// each comes up about equally often.
 function makeChordQuestion() {
   const pool = chordNotePool();
-  if (pool.length < 5) return null;
+  const inversions = shuffled(chordInversionsInPlay());
   for (const quality of shuffled(CHORD_QUALITIES)) {
-    const candidates = [];
-    for (let i = 0; i + 4 < pool.length; i++) {
-      for (const alter of [-1, 0, 1]) {
-        if (!chordRootAllowed(pool[i].key[0], alter)) continue;
-        const notes = buildChord(pool, i, alter, quality);
-        if (notes) candidates.push(notes);
+    for (const inversion of inversions) {
+      const candidates = [];
+      for (let i = 0; i + chordSpan(inversion) <= pool.length; i++) {
+        for (const alter of [-1, 0, 1]) {
+          const notes = buildChord(pool, i, inversion, alter, quality);
+          if (notes) candidates.push(notes);
+        }
       }
-    }
-    if (candidates.length > 0) {
-      const notes = candidates[Math.floor(Math.random() * candidates.length)];
-      return { quality, notes };
+      if (candidates.length > 0) {
+        const notes = candidates[Math.floor(Math.random() * candidates.length)];
+        return { quality, inversion, notes };
+      }
     }
   }
   return null;
@@ -2906,7 +2962,7 @@ function chordRootName(note) {
 // "Fis-duuri", "fis-molli": a minor root is written lowercase, the Nordic
 // convention the key names follow too.
 function chordName(question) {
-  const root = chordRootName(question.notes[0]);
+  const root = chordRootName(question.notes.find((n) => n.tone === "root"));
   const shown =
     question.quality.id === "minor"
       ? root
@@ -2941,9 +2997,10 @@ function playChordAnswer(question) {
   playChord(question, CHORD_TOGETHER_AT);
 }
 
-// How long an answered chord stays up: through the broken chord and long
-// enough into the full one for it to be heard as a chord.
-const CHORD_REVEAL_HOLD_MS = (CHORD_TOGETHER_AT + 1.2) * 1000;
+// How long an answered chord stays up: through the broken chord and the whole
+// of the full one, with time left after it to read the name — which in a round
+// of inversions is two lines. Any answer key still cuts it short.
+const CHORD_REVEAL_HOLD_MS = (CHORD_TOGETHER_AT + 2.2) * 1000;
 
 // The answer being held on screen, the same bargain the key game makes: the
 // round stays where it is until the hold is over, and any answer cuts it short.
@@ -2968,8 +3025,9 @@ function finishChordHold() {
 }
 
 // Room in front of the chord for up to three accidentals stacked side by
-// side, and staff left past it so it does not sit against the end.
-const CHORD_NOTE_INSET = 44;
+// side — double flats among them — and staff left past it so it does not sit
+// against the end.
+const CHORD_NOTE_INSET = 56;
 const CHORD_NOTE_TRAILING = 90;
 
 function renderChordNotation() {
@@ -3059,10 +3117,26 @@ function renderChordOptions() {
 
 // While the answer is held, the prompt names the chord in full — "Fis-molli" —
 // so the root is put into words alongside the kind that was asked about.
+//
+// In a round of inversions a second, smaller line says which one it was, the
+// root position included — "sekstisointu (1. käännös)" — since that is the
+// other half of what the player had to work out to name it. The line is kept,
+// empty, while the question is open, so the answers below do not jump down
+// under the finger the moment one of them is pressed.
 function renderChordPrompt() {
-  chordsPromptEl.textContent = chordHold
+  const name = document.createElement("span");
+  name.className = "chord-prompt-name";
+  name.textContent = chordHold
     ? chordName(chordHold.question)
     : t("chords.prompt");
+  chordsPromptEl.replaceChildren(name);
+  if (chordLevel !== "inversions") return;
+  const detail = document.createElement("span");
+  detail.className = "chord-prompt-detail";
+  detail.textContent = chordHold
+    ? t(`chords.inversion.${chordHold.question.inversion}`)
+    : "";
+  chordsPromptEl.appendChild(detail);
 }
 
 function renderChordsRound() {
